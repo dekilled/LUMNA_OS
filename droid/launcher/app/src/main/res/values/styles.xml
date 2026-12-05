@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tokens de docs/VISUAL.md. -->
+    <style name="Lumna" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg_window</item>
+        <item name="android:statusBarColor">@color/bg_bar</item>
+        <item name="android:navigationBarColor">@color/bg_bar</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:windowShowWallpaper">false</item>
+    </style>
+    <color name="bg_bar">#15151D</color>
+    <color name="bg_window">#1E1F23</color>
+    <color name="bg_card">#222327</color>
+    <color name="bg_selected">#332F3D</color>
+    <color name="accent">#8B5CF6</color>
+    <color name="accent_soft">#A78BFA</color>
+    <color name="text">#ECECF1</color>
+    <color name="muted">#9A9AA5</color>
+    <color name="ok">#22C55E</color>
+</resources>

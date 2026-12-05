@@ -1,0 +1,36 @@
+name: LUMNA Droid Launcher (APK)
+
+on:
+  push:
+    branches: [main]
+    paths: ["droid/launcher/**", ".github/workflows/droid.yml"]
+  pull_request:
+    paths: ["droid/launcher/**", ".github/workflows/droid.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Testes e APK (debug)
+        working-directory: droid/launcher
+        env:
+          LUMNA_VERSION_CODE: ${{ github.run_number }}
+        run: ./gradlew --no-daemon testDebugUnitTest assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lumna-droid-launcher-apk
+          path: droid/launcher/app/build/outputs/apk/debug/*.apk
+          retention-days: 14
