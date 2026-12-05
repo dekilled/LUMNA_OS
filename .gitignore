@@ -16,3 +16,9 @@ remote/android/local.properties
 /mobile/out
 /mobile/backup
 __pycache__/
+droid/launcher/.gradle/
+droid/launcher/build/
+droid/launcher/app/build/
+droid/launcher/local.properties
+/droid/backup
+/droid/out
