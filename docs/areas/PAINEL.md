@@ -52,4 +52,4 @@ No registro de testes: `python3 docs/testes/teste.py lista Painel` (pendentes) e
 
 ## Recebido de outras áreas
 
-(vazio)
+- (lista do Eric, 2026-12-21, ver `docs/areas/PONTAS-SOLTAS.md`): itens 9 (VPN e proxy), 17 (wallpaper realista: o Eric precisa anexar a imagem de novo) e parte do 3 (Flatpak/AppImage).

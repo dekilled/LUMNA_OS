@@ -59,3 +59,5 @@ No registro de testes: `python3 docs/testes/teste.py lista Hardware` (pendentes)
 
 - Gaming: os discos com jogos precisam montar no boot (pendência 1).
 - Mídia: a lentidão dos vídeos (pendência 2).
+- (lista do Eric, 2026-12-21, ver `docs/areas/PONTAS-SOLTAS.md`): itens 1 (ligar o `multilib` no ISO), 2 (`yay` e `paru` pré-instalados), 3 (Flathub e `fuse2`), 6 (discos no boot, é a pendência 1), 7 (NetworkManager de fábrica: já feito no build, conferir no PC) e 8 (Wi-Fi na tela de login).
+- Plano guardado para depois: base CachyOS e kernel próprio, em `docs/PLANO-BASE-CACHYOS.md` (vai virar a área "Base e Kernel").

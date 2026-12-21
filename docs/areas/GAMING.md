@@ -55,4 +55,5 @@ No registro de testes: `python3 docs/testes/teste.py lista Gaming` (pendentes) e
 
 ## Recebido de outras áreas
 
-(vazio)
+- (lista do Eric, 2026-12-21, ver `docs/areas/PONTAS-SOLTAS.md`): itens 4 (Steam pré-instalada com `lib32-vulkan-radeon`, depende do `multilib` do ISO) e 19 (a Steam não abre: pedir a saída do `steam` no terminal).
+- **Depois da lista:** o desempenho em jogos está ruim, pelo menos no CS2 (o Eric ainda não testou outros): focar no CS2.

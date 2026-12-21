@@ -17,6 +17,8 @@ e o **seu arquivo aqui**. O arquivo é a memória da área: o chat novo começa 
 As quatro primeiras são as que o Eric pediu; **Desktop e Orbit** foi sugerida pela Claudia e o Eric aprovou (2026-11-17); **Testes** é a área de
 filtragem e acompanhamento dos testes, pedida pelo Eric no mesmo dia.
 
+**Pontas soltas** (lista do Eric, 2026-12-21, distribuída pelas áreas): [PONTAS-SOLTAS.md](PONTAS-SOLTAS.md). **Plano guardado** (base CachyOS e kernel próprio): `docs/PLANO-BASE-CACHYOS.md`.
+
 ## Como abrir o chat de uma área
 
 Mensagem de abertura (trocando a área):

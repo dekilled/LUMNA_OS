@@ -43,6 +43,10 @@ espaços), a **dock**, a **barra** de cima, o **lançador**, a área de trabalho
    o comportamento que quer (sempre por cima, centralizar sobre a pai, modal) antes de mexer.
 8. ~~Creality Print: dropdowns da barra lateral direita~~ **Encerrada (2026-11-26): bug do próprio Creality Print.** O Eric confirmou que ele também falha no BigLinux
    (mais polido que o LUMNA). Não é o Orbit nem o xdg-foreign. Não mexer; o `testes-encaixe/combo_gtk.c` fica só como cliente de apoio para popups futuros.
+9. **Pontas soltas da lista do Eric (2026-12-21, `docs/areas/PONTAS-SOLTAS.md`)**, na ordem sugerida: (14) a Steam do monitor 1 só aparece na barra do monitor 2;
+   (15) **Alt+Tab sem overlay** (o Orbit só troca o foco em `orbit/keybinds.c`; tela nova, começa por esboço do Eric); (11) o seletor de arquivos do upload não mostra
+   HDD/SSD (`gravity/exemplos/portal.c`; liga aos discos que não montam no boot); (12) conferir a dock padrão (o Atlas já é o gerenciador, não o Thunar);
+   (13) ícones da barra muito espaçados; (16) ícones faltando (pedir exemplos); (10) a barra de endereço não deixa colar, se for a do Atlas.
 
 ## Para o Eric conferir
 

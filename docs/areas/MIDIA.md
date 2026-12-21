@@ -52,4 +52,4 @@ No registro de testes: `python3 docs/testes/teste.py lista Mídia` (pendentes) e
 
 ## Recebido de outras áreas
 
-(vazio)
+- (lista do Eric, 2026-12-21, ver `docs/areas/PONTAS-SOLTAS.md`): item 20 (escolher o nome do navegador) e, se for o navegador e não o Atlas, o item 10 (a barra de endereço não deixa colar).
