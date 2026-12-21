@@ -2107,6 +2107,8 @@ static void arraste_desenhar(void) {
 	}
 }
 
+static void lateral_dispositivos(void); /* mais abaixo, junto do código dos discos */
+
 static void barra_lateral(void) {
 	arraste_rever();
 	Clay_ElementId rol = CLAY_ID("lateral-rolagem");
@@ -2137,6 +2139,9 @@ static void barra_lateral(void) {
 				}
 			}
 			arraste_desenhar();
+			if (modo_escolher) { /* o seletor não abre no Início (onde ficam os cartões de unidade): sem isto não havia caminho até um HDD, SSD ou pendrive */
+				lateral_dispositivos();
+			}
 			CLAY(CLAY_ID("l-div-rede"), { .layout = { .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_FIXED(1) } }, .backgroundColor = gv_t.borda }) {}
 			titulo_lateral("Rede");
 			item_lateral(CLAY_ID("l-rede"), -1, "network", "Compartilhadas", vista == V_REDE, ESPECIAL_REDE);
@@ -4912,6 +4917,46 @@ static bool cartao_unidade(Clay_ElementId id, const ar_unidade *u, float larg) {
 	return gv_tocado(id);
 }
 
+/* A lateral do seletor de arquivos: as unidades montadas (tocar abre) e os discos e pendrives ligados que ainda não estão montados (tocar monta e abre,
+ * como no Início). Os montados vêm de /proc/self/mountinfo, lidos no máximo uma vez por segundo. */
+static void lateral_dispositivos(void) {
+	static ar_unidade un[16];
+	static int nu;
+	static double lido_em = -100;
+	if (gv_agora() - lido_em > 1.0) {
+		nu = ar_unidades(un, 16);
+		lido_em = gv_agora();
+	}
+	discos_rever();
+	if (nu + disc_n == 0) {
+		return;
+	}
+	CLAY(CLAY_ID("l-div-disp"), { .layout = { .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_FIXED(1) } }, .backgroundColor = gv_t.borda }) {}
+	titulo_lateral("Dispositivos");
+	for (int k = 0; k < nu; k++) {
+		size_t n = strlen(un[k].ponto);
+		bool ativo = n == 1 ? !strcmp(pasta, "/") : !strncmp(pasta, un[k].ponto, n) && (pasta[n] == '\0' || pasta[n] == '/');
+		item_lateral(CLAY_IDI("l-un", (uint32_t)k), -1, un[k].removivel ? "usb" : "drive", un[k].rotulo, ativo, un[k].ponto);
+	}
+	for (int k = 0; k < disc_n; k++) {
+		const struct disco *d = &disc_lista[k];
+		Clay_ElementId id = CLAY_IDI("l-disco", (uint32_t)k);
+		bool montando = !strcmp(disc_montando, d->dev);
+		bool sobre = gv_por_cima(id);
+		CLAY(id, { .layout = { .sizing = { CLAY_SIZING_GROW(0), CLAY_SIZING_FIXED(38) }, .padding = { 12, 10, 0, 0 }, .childGap = 14, .childAlignment = { .y = CLAY_ALIGN_Y_CENTER } },
+			.backgroundColor = sobre ? gv_t.sob_cursor : (Clay_Color){ 0, 0, 0, 0 }, .cornerRadius = CLAY_CORNER_RADIUS(gv_t.raio_medio) }) {
+			gv_icone(d->removivel ? "usb" : "drive", 20, gv_t.texto_suave);
+			CLAY_AUTO_ID({ .layout = { .sizing = { CLAY_SIZING_GROW(0) } } }) {
+				gv_texto(cabe_no_cartao(d->nome, 96, gv_t.tamanho_corpo - 1, GV_PESO_NORMAL), gv_t.tamanho_corpo - 1, gv_t.texto_secundario, GV_PESO_NORMAL);
+			}
+			gv_texto(gv_str(montando ? "Montando…" : "Montar"), gv_t.tamanho_legenda, montando ? gv_t.texto_suave : gv_t.acento, GV_PESO_MEDIO);
+		}
+		if (gv_tocado(id)) {
+			disc_montar(d);
+		}
+	}
+}
+
 static int inicio_menu_item = -1;       /* o cartão de pasta do menu de contexto da página inicial (índice na barra lateral) */
 static char inicio_menu_caminho[4096];  /* ou o ponto de montagem do cartão de unidade */
 static bool inicio_menu_removivel;      /* e se essa unidade é um pendrive ou disco externo (tem "Ejetar") */
@@ -6578,7 +6623,7 @@ static void debug_posicoes(void) {
 		Clay_String cs = { .chars = "filtro", .length = 6 };
 		g_ptr_array_add(ids, GUINT_TO_POINTER(Clay__HashStringWithOffset(cs, (uint32_t)i, 0).id));
 	}
-	static const struct { const char *base; int n; } SERIES[] = { { "ac-app", 12 }, { "ev-nuvem", 4 }, { "ev-rede", 8 }, { "mf-ord", 4 }, { "l-it", 16 }, { "cel-mais", 24 }, { "lin-mais", 24 }, { "rd-share", 8 }, { "rd-mais", 8 }, { "rd-conta", 4 }, { "rd-conta-mais", 4 }, { "rd-cartao", 8 }, { "cx-opcao", 4 }, { "pr-aba", 4 }, { "pr-nivel", 3 }, { "sub-cor-i", 9 }, { "sub-ic", 16 }, { "aba", 12 }, { "aba-x", 12 }, { "in-cartao", 16 }, { "in-disco", 4 }, { "in-unid", 4 }, { "ex-modo", 3 }, { "cfg-pg", 5 },
+	static const struct { const char *base; int n; } SERIES[] = { { "ac-app", 12 }, { "ev-nuvem", 4 }, { "ev-rede", 8 }, { "mf-ord", 4 }, { "l-it", 16 }, { "cel-mais", 24 }, { "lin-mais", 24 }, { "rd-share", 8 }, { "rd-mais", 8 }, { "rd-conta", 4 }, { "rd-conta-mais", 4 }, { "rd-cartao", 8 }, { "cx-opcao", 4 }, { "pr-aba", 4 }, { "pr-nivel", 3 }, { "sub-cor-i", 9 }, { "sub-ic", 16 }, { "aba", 12 }, { "aba-x", 12 }, { "in-cartao", 16 }, { "in-disco", 4 }, { "in-unid", 4 }, { "l-un", 4 }, { "l-disco", 4 }, { "ex-modo", 3 }, { "cfg-pg", 5 },
 		{ "bl-vis", 20 }, { "bl-up", 20 }, { "bl-dn", 20 }, { "bl-edit", 20 }, { "bl-add", 2 }, { "bl-rm", 20 }, { "pi-pi", 20 } };
 	for (size_t k = 0; k < sizeof(SERIES) / sizeof(SERIES[0]); k++) {
 		for (int i = 0; i < SERIES[k].n; i++) {

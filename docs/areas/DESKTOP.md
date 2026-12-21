@@ -31,6 +31,13 @@ espaços), a **dock**, a **barra** de cima, o **lançador**, a área de trabalho
   principal é o watcher**; as das outras telas são "hóspedes" (leem a lista do watcher e acompanham `StatusNotifierItemRegistered`). Testado só aqui, no D-Bus de sessão de
   teste, com processos reais da bandeja e apps falsos (`gravity/testes/bandeja_hospede.sh`; o controle negativo reproduz o defeito). **Não** subi duas telas com a barra de verdade
   nem compilei a `barra.c` inteira neste container; o CI compila o pacote. Falta o Eric (teste D-12).
+- **Seletor de arquivos com os discos** (2026-12-21, item 11 da lista, `gravity/exemplos/atlas.c`): o seletor do sistema é o Atlas em `--escolher` e não abre no Início, que era o
+  único lugar com as unidades; a lateral só tinha Espaços, Coleções, Rede e Lixeira. Agora o **seletor** (só ele, o Atlas normal não mudou) tem a seção **Dispositivos**: unidades
+  montadas (tocar abre) e discos ligados não montados (**Montar**: monta e abre, o mesmo código do Início). Testado aqui no Orbit headless com lsblk e udisksctl de mentira
+  (`gravity/testes/atlas/teste_escolher_discos.py`; controle negativo feito; os testes antigos do seletor e dos discos continuam passando; vi a captura de tela). Disco não montado
+  que o `lsblk` não considera "para montar" não aparece. Falta o Eric (D-13).
+- **Ícones da barra mais juntos** (item 13): botões de 40 para 34 px e vão de 6 para 4 (`BARRA_ICONE_L` e `BARRA_ICONE_GAP`). Número escolhido pela Claudia, sem ver a tela do Eric: falta ele dizer
+  se ficou bom (D-14).
 - Foco (a janela usada mais recentemente recebe o foco) e o Orbit não abortar mais ao sair: corrigidos; foco confirmado no PC.
 
 ## Pendências
@@ -49,9 +56,10 @@ espaços), a **dock**, a **barra** de cima, o **lançador**, a área de trabalho
 8. ~~Creality Print: dropdowns da barra lateral direita~~ **Encerrada (2026-11-26): bug do próprio Creality Print.** O Eric confirmou que ele também falha no BigLinux
    (mais polido que o LUMNA). Não é o Orbit nem o xdg-foreign. Não mexer; o `testes-encaixe/combo_gtk.c` fica só como cliente de apoio para popups futuros.
 9. **Pontas soltas da lista do Eric (2026-12-21, `docs/areas/PONTAS-SOLTAS.md`)**, na ordem sugerida: (14) ~~a Steam do monitor 1 só aparece na barra do monitor 2~~ **corrigido, falta o teste D-12 no PC**;
-   (15) **Alt+Tab sem overlay** (o Orbit só troca o foco em `orbit/keybinds.c`; tela nova, começa por esboço do Eric); (11) o seletor de arquivos do upload não mostra
-   HDD/SSD (`gravity/exemplos/portal.c`; liga aos discos que não montam no boot); (12) conferir a dock padrão (o Atlas já é o gerenciador, não o Thunar);
-   (13) ícones da barra muito espaçados; (16) ícones faltando (pedir exemplos); (10) a barra de endereço não deixa colar, se for a do Atlas.
+   (15) **Alt+Tab sem overlay** (o Orbit só troca o foco em `orbit/keybinds.c`; tela nova, começa por esboço do Eric); (11) ~~o seletor de arquivos do upload não mostra
+   HDD/SSD~~ **corrigido, falta o teste D-13** (não era o `portal.c`: era a lateral do Atlas em modo seletor, sem unidades); (12) ~~dock com Thunar~~ **não é bug do repositório**: a dock padrão (`session/dock-padrao`) não tem Thunar, ele está no `~/.config/lumna/dock` do Eric
+   (o `/etc/skel` só vale para usuário novo): tirar a linha de lá;
+   (13) ~~ícones da barra muito espaçados~~ **ajustado, falta o Eric dizer se ficou bom (D-14)**; (16) ícones faltando (pedir exemplos); (10) a barra de endereço não deixa colar, se for a do Atlas.
 
 ## Para o Eric conferir
 

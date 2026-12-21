@@ -1067,10 +1067,14 @@ static void menu_emma(void) {
 	}
 }
 
+/* o espaço entre os ícones do canto direito da barra: a largura de cada botão (o ícone tem 20) e o vão entre eles. Eram 40 e 6 (os ícones ficavam muito afastados). */
+#define BARRA_ICONE_L 34
+#define BARRA_ICONE_GAP 4
+
 static bool icone_barra(Clay_ElementId id, const char *icone, bool aberto) {
 	bool tocado = gv_tocado(id);
 	CLAY(id, {
-		.layout = { .sizing = { CLAY_SIZING_FIXED(40), CLAY_SIZING_FIXED(32) }, .childAlignment = { CLAY_ALIGN_X_CENTER, CLAY_ALIGN_Y_CENTER } },
+		.layout = { .sizing = { CLAY_SIZING_FIXED(BARRA_ICONE_L), CLAY_SIZING_FIXED(32) }, .childAlignment = { CLAY_ALIGN_X_CENTER, CLAY_ALIGN_Y_CENTER } },
 		.backgroundColor = aberto ? gv_t.selecionado : gv_por_cima(id) ? gv_t.sob_cursor : (Clay_Color){ 0 },
 		.cornerRadius = CLAY_CORNER_RADIUS(gv_t.raio_pequeno),
 	}) {
@@ -1208,7 +1212,7 @@ static void desenhar_barra(gv_app *app, void *dados) {
 			}
 		}
 		/* direita: o estado do sistema e o relógio */
-		CLAY(CLAY_ID("dir"), { .layout = { .sizing = { CLAY_SIZING_GROW(0) }, .childGap = 6,
+		CLAY(CLAY_ID("dir"), { .layout = { .sizing = { CLAY_SIZING_GROW(0) }, .childGap = BARRA_ICONE_GAP,
 			.childAlignment = { CLAY_ALIGN_X_RIGHT, CLAY_ALIGN_Y_CENTER } } }) {
 			bandeja_na_barra();
 			/* só no Orbit aninhado (testando dentro de outro desktop): sair da tela cheia e voltar sem ir ao outro monitor */
@@ -1231,7 +1235,7 @@ static void desenhar_barra(gv_app *app, void *dados) {
 				Clay_ElementId id = CLAY_ID("emma");
 				bool tocado = gv_tocado(id);
 				bool ativa = strcmp(emma_estado, "ocioso") && strcmp(emma_estado, "offline");
-				CLAY(id, { .layout = { .sizing = { CLAY_SIZING_FIXED(40), CLAY_SIZING_FIXED(32) }, .childAlignment = { CLAY_ALIGN_X_CENTER, CLAY_ALIGN_Y_CENTER } },
+				CLAY(id, { .layout = { .sizing = { CLAY_SIZING_FIXED(BARRA_ICONE_L), CLAY_SIZING_FIXED(32) }, .childAlignment = { CLAY_ALIGN_X_CENTER, CLAY_ALIGN_Y_CENTER } },
 					.backgroundColor = gv_popup_aberto(CLAY_ID("menu-emma")) ? gv_t.selecionado : ativa ? gv_alfa(cor_emma(), 0.16f) : gv_por_cima(id) ? gv_t.sob_cursor : (Clay_Color){ 0 },
 					.cornerRadius = CLAY_CORNER_RADIUS(gv_t.raio_pequeno) }) {
 					tocado |= gv_focavel(id, gv_t.raio_pequeno);
@@ -1244,7 +1248,7 @@ static void desenhar_barra(gv_app *app, void *dados) {
 			if (emma_fd >= 0 && emma_servidor) { /* o perfil só existe com o servidor da Emma; vermelho = NSFW, para ninguém esquecer */
 				Clay_ElementId id = CLAY_ID("perfil");
 				bool tocado = gv_tocado(id);
-				CLAY(id, { .layout = { .sizing = { CLAY_SIZING_FIXED(40), CLAY_SIZING_FIXED(32) }, .childAlignment = { CLAY_ALIGN_X_CENTER, CLAY_ALIGN_Y_CENTER } },
+				CLAY(id, { .layout = { .sizing = { CLAY_SIZING_FIXED(BARRA_ICONE_L), CLAY_SIZING_FIXED(32) }, .childAlignment = { CLAY_ALIGN_X_CENTER, CLAY_ALIGN_Y_CENTER } },
 					.backgroundColor = perfil_nsfw ? gv_alfa(gv_t.perigo, 0.16f) : gv_por_cima(id) ? gv_t.sob_cursor : (Clay_Color){ 0 },
 					.cornerRadius = CLAY_CORNER_RADIUS(gv_t.raio_pequeno) }) {
 					tocado |= gv_focavel(id, gv_t.raio_pequeno);
@@ -1293,7 +1297,7 @@ static void desenhar_barra(gv_app *app, void *dados) {
 				Clay_ElementId id = CLAY_ID("musica");
 				bool tocado = gv_tocado(id);
 				bool aberto = gv_popup_aberto(CLAY_ID("menu-musica"));
-				CLAY(id, { .layout = { .sizing = { CLAY_SIZING_FIXED(40), CLAY_SIZING_FIXED(32) }, .childAlignment = { CLAY_ALIGN_X_CENTER, CLAY_ALIGN_Y_CENTER } },
+				CLAY(id, { .layout = { .sizing = { CLAY_SIZING_FIXED(BARRA_ICONE_L), CLAY_SIZING_FIXED(32) }, .childAlignment = { CLAY_ALIGN_X_CENTER, CLAY_ALIGN_Y_CENTER } },
 					.backgroundColor = aberto ? gv_t.selecionado : gv_por_cima(id) ? gv_t.sob_cursor : (Clay_Color){ 0 }, .cornerRadius = CLAY_CORNER_RADIUS(gv_t.raio_pequeno) }) {
 					tocado |= gv_focavel(id, gv_t.raio_pequeno);
 					gv_icone("music", 20, musica.tocando ? gv_t.acento : gv_t.icone);

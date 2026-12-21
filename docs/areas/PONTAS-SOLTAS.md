@@ -16,9 +16,9 @@ A lista de 20 itens que o Eric levantou, **distribuída pelas áreas** (regra do
 | 8 | Wi-Fi na tela inicial pedindo senha | Hardware / Painel | é a tela de login (`lumna-entrada`); depende do 7 |
 | 9 | VPN e proxy para configurar | Painel | páginas VPN estavam na "fase 2" do `PLANO-ISO.md` |
 | 10 | Barra de endereço não deixa colar | Desktop **se for o Atlas**; Mídia se for o navegador | **a esclarecer**: no repositório o Atlas é o gerenciador de arquivos |
-| 11 | Seletor de arquivos do upload não mostra HDD/SSD | **Desktop** (`gravity/exemplos/portal.c`) | liga ao 6 (só lista o que está montado), mas o seletor pode estar escondendo discos por conta própria |
-| 12 | Dock vindo com o Thunar | **Desktop** | o Atlas já é o gerenciador (`docs/ATLAS.md`); conferir a dock padrão do `lumna-session` |
-| 13 | Ícones da topbar muito espaçados | **Desktop** | `gravity/exemplos/barra.c` |
+| 11 | Seletor de arquivos do upload não mostra HDD/SSD | **Desktop** | **corrigido** (era a lateral do Atlas no modo seletor, sem unidades; agora tem a seção Dispositivos); falta o teste D-13. Um disco que não monta no boot continua sendo o item 6 |
+| 12 | Dock vindo com o Thunar | **Desktop** | **não é bug do repositório**: `session/dock-padrao` não tem Thunar; está no `~/.config/lumna/dock` do Eric, é só tirar a linha |
+| 13 | Ícones da topbar muito espaçados | **Desktop** | **ajustado** (botão 40→34 px, vão 6→4); falta o Eric dizer se ficou bom (D-14) |
 | 14 | Steam do monitor 1 só aparece na topbar do monitor 2 | **Desktop** | **causa achada e corrigida** (a bandeja: cada barra tomava o nome do watcher da outra); falta o teste D-12 no PC. Se a Steam nem abre, é o 19 |
 | 15 | Alt+Tab sem overlay | **Desktop** | **confirmado**: `orbit/keybinds.c` só troca o foco, não desenha nada. **Tela nova: começa por esboço do Eric** |
 | 16 | Ícones faltando em todo lugar | **Desktop** (lançador, dock, barra) | precisa de exemplos: quais apps |
