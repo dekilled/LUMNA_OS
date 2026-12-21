@@ -20,6 +20,7 @@ static struct bandeja_estado estado;
 static struct bandeja_menu menu;
 static int fd_aviso = -1;
 static GMainContext *contexto;
+static gboolean hospede; /* a barra de uma tela que não é a principal: lê os itens do watcher da principal em vez de ser o watcher */
 
 struct no {
 	struct bandeja_item item;
@@ -219,7 +220,7 @@ static void item_foi(GDBusConnection *c, const gchar *nome, gpointer dados) {
 	g_ptr_array_remove(nos, n);
 	g_free(n);
 	publicar();
-	if (bus) {
+	if (bus && !hospede) {
 		g_dbus_connection_emit_signal(bus, NULL, WATCHER_OBJ, WATCHER, "StatusNotifierItemUnregistered", g_variant_new("(s)", ""), NULL);
 	}
 }
@@ -257,7 +258,9 @@ static void registrar(const char *remetente, const char *arg) {
 	n->assinatura = g_dbus_connection_signal_subscribe(bus, servico, ITEM_IFACE, NULL, caminho, NULL, G_DBUS_SIGNAL_FLAGS_NONE, item_sinal, n, NULL);
 	g_ptr_array_add(nos, n);
 	publicar();
-	g_dbus_connection_emit_signal(bus, NULL, WATCHER_OBJ, WATCHER, "StatusNotifierItemRegistered", g_variant_new("(s)", chave), NULL);
+	if (!hospede) {
+		g_dbus_connection_emit_signal(bus, NULL, WATCHER_OBJ, WATCHER, "StatusNotifierItemRegistered", g_variant_new("(s)", chave), NULL);
+	}
 }
 
 static gboolean registrar_depois(gpointer dados) {
@@ -318,6 +321,41 @@ static void nome_obtido(GDBusConnection *c, const gchar *nome, gpointer d) {
 	g_dbus_connection_register_object(c, WATCHER_OBJ, info->interfaces[0], &watcher_vtable, NULL, NULL, NULL);
 	g_dbus_node_info_unref(info);
 	g_dbus_connection_emit_signal(c, NULL, WATCHER_OBJ, WATCHER, "StatusNotifierHostRegistered", NULL, NULL);
+}
+
+/* ---- o hóspede: a barra de uma tela que não é a principal ----
+ * Só UM processo pode ser o org.kde.StatusNotifierWatcher, e os apps se registram nele uma vez só (o Steam, o Discord...). Quando todas as barras
+ * disputavam o nome (cada uma tomava do dono anterior), o app ficava na bandeja de quem era o dono na hora, e as barras das outras telas não o viam.
+ * O hóspede não toma o nome: lê os itens que o watcher já tem e acompanha os que chegam (o sinal StatusNotifierItemRegistered). Os itens em si ele
+ * lê direto do app (o nome do serviço está na chave), como o dono faz. */
+
+static void watcher_sinal(GDBusConnection *c, const gchar *remetente, const gchar *caminho, const gchar *iface, const gchar *sinal,
+		GVariant *params, gpointer dados) {
+	const char *chave = NULL;
+	g_variant_get(params, "(&s)", &chave);
+	if (chave && strchr(chave, '/')) {
+		registrar("", chave);
+	}
+}
+
+static void watcher_apareceu(GDBusConnection *c, const gchar *nome, const gchar *dono, gpointer dados) {
+	GVariant *r = chamar(WATCHER, WATCHER_OBJ, "org.freedesktop.DBus.Properties", "Get",
+		g_variant_new("(ss)", WATCHER, "RegisteredStatusNotifierItems"), G_VARIANT_TYPE("(v)"));
+	if (!r) {
+		return;
+	}
+	GVariant *v = NULL;
+	g_variant_get(r, "(v)", &v);
+	GVariantIter it;
+	const char *chave;
+	g_variant_iter_init(&it, v);
+	while (g_variant_iter_next(&it, "&s", &chave)) {
+		if (strchr(chave, '/')) {
+			registrar("", chave);
+		}
+	}
+	g_variant_unref(v);
+	g_variant_unref(r);
 }
 
 /* ---- o menu (dbusmenu) ---- */
@@ -483,15 +521,23 @@ static gpointer linha(gpointer d) {
 		return NULL;
 	}
 	g_atomic_pointer_set(&contexto, ctx);
-	g_bus_own_name_on_connection(bus, WATCHER, G_BUS_NAME_OWNER_FLAGS_ALLOW_REPLACEMENT | G_BUS_NAME_OWNER_FLAGS_REPLACE, nome_obtido, NULL, NULL, NULL);
+	if (hospede) {
+		/* assina antes de ler a lista: um item que chega no meio não se perde (registrar ignora o repetido) */
+		g_dbus_connection_signal_subscribe(bus, WATCHER, WATCHER, "StatusNotifierItemRegistered", WATCHER_OBJ, NULL, G_DBUS_SIGNAL_FLAGS_NONE,
+			watcher_sinal, NULL, NULL);
+		g_bus_watch_name_on_connection(bus, WATCHER, G_BUS_NAME_WATCHER_FLAGS_NONE, watcher_apareceu, NULL, NULL, NULL);
+	} else {
+		g_bus_own_name_on_connection(bus, WATCHER, G_BUS_NAME_OWNER_FLAGS_ALLOW_REPLACEMENT | G_BUS_NAME_OWNER_FLAGS_REPLACE, nome_obtido, NULL, NULL, NULL);
+	}
 	g_main_loop_run(g_main_loop_new(ctx, FALSE));
 	return NULL;
 }
 
-int bandeja_iniciar(void) {
+int bandeja_iniciar(bool dono) {
 	if (fd_aviso >= 0) {
 		return fd_aviso;
 	}
+	hospede = !dono;
 	fd_aviso = eventfd(0, EFD_CLOEXEC | EFD_NONBLOCK);
 	g_thread_new("lumna-bandeja", linha, NULL);
 	for (int i = 0; i < 100 && !g_atomic_pointer_get(&contexto); i++) {

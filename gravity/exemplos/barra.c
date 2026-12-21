@@ -1501,7 +1501,7 @@ int main(int argc, char **argv) {
 	tela_cheia_ler();
 	modos_atualizar();
 	popup_medir();
-	int fds[4] = { rede_iniciar(), bt_iniciar(), som_iniciar("Barra"), bandeja_iniciar() };
+	int fds[4] = { rede_iniciar(), bt_iniciar(), som_iniciar("Barra"), bandeja_iniciar(minha_saida == NULL) };
 	for (int i = 0; i < 4; i++) {
 		if (fds[i] >= 0) {
 			gv_app_vigiar(app, fds[i], servico_mudou, NULL);

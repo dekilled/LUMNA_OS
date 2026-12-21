@@ -1,5 +1,5 @@
 {
-"gerado": "28/11/2026",
+"gerado": "21/12/2026",
 "areas": ["Gaming", "Mídia", "Painel", "Hardware", "Desktop", "Celular", "A classificar"],
 "estados": ["pendente", "passou", "falhou", "parcial", "obsoleto", "pulado"],
 "testes": [
@@ -621,5 +621,6 @@
 {"id": "C-4", "area": "Celular", "grupo": "Orbit no 6T", "fazer": "Conferir o tamanho: textos e botões legíveis, nem minúsculos nem enormes (escala 2.5; mudar com ORBIT_PHONE_SCALE=2 sudo -E sh primeira-tela-orbit.sh).", "esperado": "A interface fica confortável de usar com um dedo.", "estado": "pendente", "data": "", "nota": ""},
 {"id": "C-5", "area": "Celular", "grupo": "Orbit no 6T", "fazer": "Abrir um app e usar o teclado na tela (tocar num campo de texto do terminal) e os gestos de borda.", "esperado": "O lumna-teclado aparece ao tocar no campo; os gestos de borda do Orbit respondem. Se não, anotar o que acontece.", "estado": "pendente", "data": "", "nota": ""},
 {"id": "C-6", "area": "Celular", "grupo": "Orbit no 6T", "fazer": "Ver se a GPU está acelerando e se o desempenho é bom: rolar, abrir e fechar janelas.", "esperado": "Sem engasgos grandes; a GPU é o freedreno/Adreno 630 (nada de caiu para software). Diagnóstico: grep -i 'renderer\\|gles\\|pixman' ~/orbit-celular.log", "estado": "pendente", "data": "", "nota": ""},
-{"id": "C-7", "area": "Celular", "grupo": "Orbit no 6T", "fazer": "Rodar 'sudo sh primeira-tela-orbit.sh desfazer' e reiniciar.", "esperado": "O login automático e o arranque do Orbit saem; o celular volta ao normal.", "estado": "pendente", "data": "", "nota": ""}
+{"id": "C-7", "area": "Celular", "grupo": "Orbit no 6T", "fazer": "Rodar 'sudo sh primeira-tela-orbit.sh desfazer' e reiniciar.", "esperado": "O login automático e o arranque do Orbit saem; o celular volta ao normal.", "estado": "pendente", "data": "", "nota": ""},
+{"id": "D-12", "area": "Desktop", "grupo": "Barra e bandeja", "fazer": "Atualizar o lumna-gravity e sair e entrar na sessão, com DOIS monitores. Abrir a Steam (e/ou o Discord) e olhar o canto direito da barra dos dois monitores. Depois: fechar o app, abrir de novo, e desligar e religar o segundo monitor (ou mudar a ordem dos monitores no Painel)", "esperado": "O ícone do app em segundo plano aparece na barra dos DOIS monitores (antes só aparecia na do monitor 2); clicar nele (ativar e menu) funciona em qualquer uma das barras; religar o monitor não faz o ícone sumir de uma delas. Se a Steam ainda não aparecer em nenhuma, é o item 19 (a Steam não abre), não a bandeja", "estado": "pendente", "data": "", "nota": ""}
 ]}

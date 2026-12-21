@@ -1,7 +1,7 @@
 /*
  * A bandeja do sistema (os apps que ficam em segundo plano: Discord, Steam, um gerenciador de
  * downloads...), pelo StatusNotifierItem do KDE/freedesktop, que é o que os apps usam hoje. A barra
- * faz de "watcher" e de "host" (org.kde.StatusNotifierWatcher no D-Bus da sessão); cada app
+ * principal faz de "watcher" e de "host", e as barras das outras telas, de "host" (org.kde.StatusNotifierWatcher no D-Bus da sessão); cada app
  * registra o seu item e ele aparece aqui. O menu do item vem pelo dbusmenu (com.canonical.dbusmenu)
  * e a barra o desenha com os componentes do Gravity.
  *
@@ -49,7 +49,9 @@ struct bandeja_menu {
 	unsigned geracao;
 };
 
-int bandeja_iniciar(void);
+/* dono = true na barra principal: ela é o watcher (o nome no D-Bus). Nas barras das outras telas, dono = false: elas só leem os itens do watcher (senão cada
+ * barra tomava o nome da anterior e um app, que se registra uma vez só, aparecia na bandeja de uma tela só). */
+int bandeja_iniciar(bool dono);
 void bandeja_estado_copiar(struct bandeja_estado *dest);
 void bandeja_menu_copiar(struct bandeja_menu *dest);
 

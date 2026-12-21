@@ -19,7 +19,7 @@ A lista de 20 itens que o Eric levantou, **distribuída pelas áreas** (regra do
 | 11 | Seletor de arquivos do upload não mostra HDD/SSD | **Desktop** (`gravity/exemplos/portal.c`) | liga ao 6 (só lista o que está montado), mas o seletor pode estar escondendo discos por conta própria |
 | 12 | Dock vindo com o Thunar | **Desktop** | o Atlas já é o gerenciador (`docs/ATLAS.md`); conferir a dock padrão do `lumna-session` |
 | 13 | Ícones da topbar muito espaçados | **Desktop** | `gravity/exemplos/barra.c` |
-| 14 | Steam do monitor 1 só aparece na topbar do monitor 2 | **Desktop** | Orbit/barra por monitor |
+| 14 | Steam do monitor 1 só aparece na topbar do monitor 2 | **Desktop** | **causa achada e corrigida** (a bandeja: cada barra tomava o nome do watcher da outra); falta o teste D-12 no PC. Se a Steam nem abre, é o 19 |
 | 15 | Alt+Tab sem overlay | **Desktop** | **confirmado**: `orbit/keybinds.c` só troca o foco, não desenha nada. **Tela nova: começa por esboço do Eric** |
 | 16 | Ícones faltando em todo lugar | **Desktop** (lançador, dock, barra) | precisa de exemplos: quais apps |
 | 17 | Wallpaper realista não aplicado | Painel (Aparência) | a imagem precisa ser anexada de novo |

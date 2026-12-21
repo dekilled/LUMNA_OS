@@ -26,6 +26,11 @@ espaços), a **dock**, a **barra** de cima, o **lançador**, a área de trabalho
 - **xdg-foreign v1 e v2** (2026-11-26, `orbit/protocolos.c`): o Orbit anuncia exporter/importer nas duas versões (registro único do wlroots). Testado só aqui,
   headless, com `orbit/testes-protocolos/teste_foreign.sh` (app + portal de mentira; controle negativo feito). **Não faz** ainda o diálogo ficar por cima da
   janela-pai: o Orbit não trata janela-filha (`set_parent`) em lugar nenhum; isso é decisão de produto (ver pendência 7).
+- **Bandeja nas barras de todos os monitores** (2026-12-21, item 14 da lista, `gravity/servicos/bandeja.c`): cada barra (a principal e a de cada outro monitor) tomava o nome
+  `org.kde.StatusNotifierWatcher` da anterior (`REPLACE`), e o app, que se registra uma vez só, ficava só na bandeja de quem era o dono na hora. Agora **só a barra
+  principal é o watcher**; as das outras telas são "hóspedes" (leem a lista do watcher e acompanham `StatusNotifierItemRegistered`). Testado só aqui, no D-Bus de sessão de
+  teste, com processos reais da bandeja e apps falsos (`gravity/testes/bandeja_hospede.sh`; o controle negativo reproduz o defeito). **Não** subi duas telas com a barra de verdade
+  nem compilei a `barra.c` inteira neste container; o CI compila o pacote. Falta o Eric (teste D-12).
 - Foco (a janela usada mais recentemente recebe o foco) e o Orbit não abortar mais ao sair: corrigidos; foco confirmado no PC.
 
 ## Pendências
@@ -43,7 +48,7 @@ espaços), a **dock**, a **barra** de cima, o **lançador**, a área de trabalho
    o comportamento que quer (sempre por cima, centralizar sobre a pai, modal) antes de mexer.
 8. ~~Creality Print: dropdowns da barra lateral direita~~ **Encerrada (2026-11-26): bug do próprio Creality Print.** O Eric confirmou que ele também falha no BigLinux
    (mais polido que o LUMNA). Não é o Orbit nem o xdg-foreign. Não mexer; o `testes-encaixe/combo_gtk.c` fica só como cliente de apoio para popups futuros.
-9. **Pontas soltas da lista do Eric (2026-12-21, `docs/areas/PONTAS-SOLTAS.md`)**, na ordem sugerida: (14) a Steam do monitor 1 só aparece na barra do monitor 2;
+9. **Pontas soltas da lista do Eric (2026-12-21, `docs/areas/PONTAS-SOLTAS.md`)**, na ordem sugerida: (14) ~~a Steam do monitor 1 só aparece na barra do monitor 2~~ **corrigido, falta o teste D-12 no PC**;
    (15) **Alt+Tab sem overlay** (o Orbit só troca o foco em `orbit/keybinds.c`; tela nova, começa por esboço do Eric); (11) o seletor de arquivos do upload não mostra
    HDD/SSD (`gravity/exemplos/portal.c`; liga aos discos que não montam no boot); (12) conferir a dock padrão (o Atlas já é o gerenciador, não o Thunar);
    (13) ícones da barra muito espaçados; (16) ícones faltando (pedir exemplos); (10) a barra de endereço não deixa colar, se for a do Atlas.
