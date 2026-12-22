@@ -41,6 +41,8 @@ espaços), a **dock**, a **barra** de cima, o **lançador**, a área de trabalho
   soltar o Alt confirma, **Esc cancela e devolve o foco** (novo), sem painel com uma janela só. Config: `orbit.ini [geral] alttab = comando`. Testado aqui no Orbit headless com teclado
   falso e 3 janelas (`gravity/testes/alttab_orbit.sh`, controle negativo feito; vi a captura). **Falta a v2: miniaturas das janelas** (precisa capturar cada janela; decisão aberta) e
   o Eric testar no PC (D-15). No container não há tema de ícones: o ícone dos cartões só foi visto como quadrado de reserva.
+- **Ideia guardada, NÃO pedida** (Eric, 2026-12-22): na bandeja, o ícone de um app (ex.: Steam) talvez devesse aparecer **só na barra do monitor onde o app abriu**. A correção de hoje (D-12) mostra
+  em todas as barras, e o Eric aceitou assim por enquanto. Só mexer se ele pedir de novo, com a regra especificada.
 - **Ícones da barra mais juntos** (item 13): botões de 40 para 34 px e vão de 6 para 4 (`BARRA_ICONE_L` e `BARRA_ICONE_GAP`). Número escolhido pela Claudia, sem ver a tela do Eric: falta ele dizer
   se ficou bom (D-14).
 - Foco (a janela usada mais recentemente recebe o foco) e o Orbit não abortar mais ao sair: corrigidos; foco confirmado no PC.
