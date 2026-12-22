@@ -188,7 +188,7 @@ static char *achar_icone_appstream(const char *nome, int tamanho) {
 					}
 					struct dirent *e;
 					while ((e = readdir(dir))) {
-						if (!strncmp(e->d_name, prefixo, np) && g_str_has_suffix(e->d_name, ".png")) {
+						if (!strncmp(e->d_name, prefixo, np) && (g_str_has_suffix(e->d_name, ".png") || (g_str_has_suffix(e->d_name, ".jxl") && gv__jxl_disponivel()))) {
 							char *achado = g_strdup_printf("%s/%s", pasta, e->d_name);
 							closedir(dir);
 							closedir(origens);
@@ -288,11 +288,15 @@ static gpointer trabalhar(gpointer dados) {
 		}
 		/* SVG: pelo librsvg direto (o gdk-pixbuf não tem mais carregador de SVG com o librsvg 2.60+); sem ele, o gdk-pixbuf de antes */
 		bool via_rsvg = caminho && gv__eh_svg(caminho) && gv__svg_tamanho(caminho, &r->nw, &r->nh);
-		GdkPixbufFormat *formato = via_rsvg ? NULL : (caminho ? gdk_pixbuf_get_file_info(caminho, &r->nw, &r->nh) : NULL);
-		if (via_rsvg || (formato && r->nw > 0 && r->nh > 0)) {
+		/* JPEG XL (os ícones do AppStream): o gdk-pixbuf do Arch não abre; a libjxl direto */
+		bool via_jxl = !via_rsvg && caminho && gv__eh_jxl(caminho) && gv__jxl_tamanho(caminho, &r->nw, &r->nh);
+		GdkPixbufFormat *formato = via_rsvg || via_jxl ? NULL : (caminho ? gdk_pixbuf_get_file_info(caminho, &r->nw, &r->nh) : NULL);
+		if (via_rsvg || via_jxl || (formato && r->nw > 0 && r->nh > 0)) {
 			bool jpeg = false;
 			if (via_rsvg) {
 				r->vetor = true;
+			} else if (via_jxl) {
+				r->vetor = false;
 			} else {
 				char *nome = gdk_pixbuf_format_get_name(formato);
 				r->vetor = nome && !strcmp(nome, "svg");
@@ -331,11 +335,16 @@ static gpointer trabalhar(gpointer dados) {
 			w = MAX(w, 1);
 			h = MAX(h, 1);
 			GError *erro = NULL;
-			GdkPixbuf *pb = via_rsvg ? NULL : gdk_pixbuf_new_from_file_at_scale(caminho, w, h, p->ajuste != GV_AJUSTE_ESTICAR, &erro);
+			GdkPixbuf *pb = via_rsvg || via_jxl ? NULL : gdk_pixbuf_new_from_file_at_scale(caminho, w, h, p->ajuste != GV_AJUSTE_ESTICAR, &erro);
 			if (via_rsvg) {
 				r->sup = gv__svg_rasterizar(caminho, w, h);
 				if (!r->sup) {
 					fprintf(stderr, "gravity: %s: o librsvg não conseguiu desenhar\n", caminho);
+				}
+			} else if (via_jxl) {
+				r->sup = gv__jxl_rasterizar(caminho, w, h);
+				if (!r->sup) {
+					fprintf(stderr, "gravity: %s: a libjxl não conseguiu abrir\n", caminho);
 				}
 			} else if (pb) {
 				/* a orientação das fotos do celular (EXIF) */

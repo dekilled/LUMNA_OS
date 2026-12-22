@@ -44,7 +44,8 @@ espaços), a **dock**, a **barra** de cima, o **lançador**, a área de trabalho
 - **Ícones que faltavam** (item 16, `gravity/src/gv_imagem.c`, `gravity/exemplos/dock.c`): (1) **dock**: janela aberta e não fixa usava o `app_id` cru como nome do ícone e o app_id "Blender"
   nunca achava `blender.svg` (o sistema de arquivos distingue maiúscula); agora a dock usa o `Icon=` do `.desktop` (guardado por app_id) e o Gravity tenta o nome em minúsculas; (2) **Loja**: o app
   que ainda não está instalado não tem ícone no disco; agora cai para o ícone do **AppStream** (`/usr/share/swcatalog/icons/...`, pacote `archlinux-appstream-data`, posto no ISO e como dependência
-  do `lumna-gravity`). Testado com pastas de dados de mentira (`gravity/testes/icones.sh`, controle negativo feito) e a dock continua passando seus testes; **não vi na Loja nem na dock reais** (D-16).
+  do `lumna-gravity`). **Os ícones do AppStream do Arch são todos `.jxl` (JPEG XL)** (conferi no pacote real, 1399 arquivos) e o Arch não tem carregador de JXL para o gdk-pixbuf: por isso o
+  Gravity ganhou `src/gv_jxl.c` (libjxl por dlopen, como o librsvg), e o pacote `libjxl` entrou como dependência e no ISO e no CI (`pacotes.yml`). Decodifiquei o ícone real do Audacity aqui. Testado com pastas de dados de mentira (`gravity/testes/icones.sh`, controle negativo feito) e a dock continua passando seus testes; **não vi na Loja nem na dock reais** (D-16).
   **Não resolvido:** o ícone que "demora para aparecer" no menu de apps depois de instalar (não investigado), e o Audacity pode ter outra causa se ele já estiver instalado e mesmo assim sem ícone.
 - **Ideia guardada, NÃO pedida** (Eric, 2026-12-22): na bandeja, o ícone de um app (ex.: Steam) talvez devesse aparecer **só na barra do monitor onde o app abriu**. A correção de hoje (D-12) mostra
   em todas as barras, e o Eric aceitou assim por enquanto. Só mexer se ele pedir de novo, com a regra especificada.
