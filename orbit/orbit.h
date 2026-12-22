@@ -312,6 +312,7 @@ struct orbit_server {
 	char brightness_up[ORBIT_CMD_LEN];
 	char brightness_down[ORBIT_CMD_LEN];
 	char mode_osd[ORBIT_CMD_LEN]; /* o seletor que aparece ao trocar de modo */
+	char alttab_cmd[ORBIT_CMD_LEN];   /* o painel do Alt+Tab (orbit.ini [geral] alttab = ...): abre no primeiro Alt+Tab com duas janelas ou mais */
 	char mode_carousel[ORBIT_CMD_LEN]; /* o carrossel de modos (troca = carrossel no modos.ini): aparece enquanto o Super está apertado */
 	bool carousel_open;               /* o carrossel está aberto: o Super+Tab move o alvo e soltar o Super confirma */
 	char carousel_output[32];         /* ...na saída com este nome... */
@@ -353,6 +354,11 @@ struct orbit_server {
 	uint32_t cycle_mods;
 	int cycle_n, cycle_i;
 	uint32_t cycle_ids[64];
+	uint32_t cycle_orig;     /* a janela com foco quando o Alt+Tab começou (o Esc volta para ela) */
+	bool cycle_ui;           /* o painel do Alt+Tab está aberto */
+	int cycle_end;           /* como acabou o último: 0 aberto/nunca, 1 soltou o Alt, 2 Esc */
+	int cycle_tag;           /* o espaço (0...) da lista */
+	char cycle_output[32];   /* a saída onde o painel aparece */
 	uint32_t focus_seq;
 	int config_watch;
 	struct orbit_bind binds[ORBIT_MAX_BINDS];
@@ -782,6 +788,8 @@ bool orbit_keybinding_tap(struct orbit_server *server, xkb_keysym_t sym, bool pr
 void orbit_binds_pause(struct orbit_server *server, bool on);
 /* o modificador do Alt+Tab foi solto: acaba a volta */
 void orbit_cycle_end(struct orbit_server *server, uint32_t mods);
+bool orbit_cycle_key(struct orbit_server *server, const xkb_keysym_t *syms, int n, bool pressed); /* Esc cancela o Alt+Tab (true: ficou com a tecla) */
+struct orbit_view *orbit_cycle_view(struct orbit_server *server, int i); /* a janela i da lista do Alt+Tab, ou NULL */
 
 /* clip.c: Orbit aninhado: copiar e colar (texto) entre o compositor de fora e este */
 void orbit_clip_ponte_iniciar(struct orbit_server *server, struct wl_display *remote);

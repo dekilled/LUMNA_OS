@@ -287,6 +287,8 @@ não há modos.
                                            (LUMNA_SAIDA e LUMNA_MODO no ambiente)
   [geral] modo_carrossel = lumna-carrossel o carrossel de modos, aberto por Super+Tab quando o modos.ini tem
                                            [geral] troca = carrossel (o padrão, "rapida", é o seletor de acima).
+  [geral] alttab = lumna-alttab            o painel do Alt+Tab (abre no primeiro Alt+Tab com duas janelas ou mais; Esc cancela).
+  orbit-msg alttab                         o estado do painel ({"aberto","i","n","espaco","fim","itens"}); o evento "alttab"
   orbit-msg carrossel [confirmar [modo] | cancelar]   o estado ({"aberto","saida","alvo"}); o evento "carrossel"
                                            avisa a cada giro, confirmação ou cancelamento.
   O Orbit também escreve o modo da saída que trocou em ~/.config/lumna/modo.

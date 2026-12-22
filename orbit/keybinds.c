@@ -76,6 +76,10 @@ static void cycle_begin(struct orbit_server *server, uint32_t mods) {
 	}
 	server->cycle_n = 0;
 	server->cycle_i = 0;
+	server->cycle_orig = server->focused && server->focused->mapped ? server->focused->id : 0;
+	server->cycle_end = 0;
+	server->cycle_tag = output ? output->tag : 0;
+	snprintf(server->cycle_output, sizeof(server->cycle_output), "%s", output ? output->wlr->name : "");
 	if (!output) {
 		server->cycling = true;
 		server->cycle_mods = mods & (WLR_MODIFIER_ALT | WLR_MODIFIER_LOGO | WLR_MODIFIER_CTRL);
@@ -117,14 +121,53 @@ static void cycle_step(struct orbit_server *server, int dir, uint32_t mods) {
 		struct orbit_view *view = view_by_id(server, server->cycle_ids[server->cycle_i]);
 		if (view) {
 			orbit_focus(view);
+			if (!server->cycle_ui) {
+				server->cycle_ui = true;
+				setenv("LUMNA_SAIDA", server->cycle_output, 1);
+				spawn(server->alttab_cmd); /* o painel pergunta o estado (orbit-msg alttab) ao abrir e a cada aviso */
+			}
+			orbit_ipc_emit("{\"evento\":\"alttab\"}");
 			return;
 		}
 	}
 }
 
+struct orbit_view *orbit_cycle_view(struct orbit_server *server, int i) {
+	return i >= 0 && i < server->cycle_n ? view_by_id(server, server->cycle_ids[i]) : NULL;
+}
+
+/* Esc com o painel aberto: cancela e devolve o foco a quem o tinha antes do Alt+Tab */
+bool orbit_cycle_key(struct orbit_server *server, const xkb_keysym_t *syms, int n, bool pressed) {
+	if (!server->cycle_ui) {
+		return false;
+	}
+	for (int i = 0; i < n; i++) {
+		if (syms[i] != XKB_KEY_Escape) {
+			continue;
+		}
+		if (pressed) {
+			struct orbit_view *orig = server->cycle_orig ? view_by_id(server, server->cycle_orig) : NULL;
+			if (orig) {
+				orbit_focus(orig);
+			}
+			server->cycling = false;
+			server->cycle_ui = false;
+			server->cycle_end = 2;
+			orbit_ipc_emit("{\"evento\":\"alttab\"}");
+		}
+		return true;
+	}
+	return false;
+}
+
 void orbit_cycle_end(struct orbit_server *server, uint32_t mods) {
 	if (server->cycling && !(mods & server->cycle_mods)) {
 		server->cycling = false;
+		if (server->cycle_ui) {
+			server->cycle_ui = false;
+			server->cycle_end = 1;
+			orbit_ipc_emit("{\"evento\":\"alttab\"}");
+		}
 	}
 }
 

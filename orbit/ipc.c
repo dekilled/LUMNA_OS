@@ -519,6 +519,21 @@ static void handle(struct ipc_client *client, char *line, struct ipc_buf *b) {
 		put_str(b, server->carousel_output);
 		put(b, ",\"alvo\":\"%s\",\"fim\":\"%s\",\"deslizes\":%d,\"dir_deslize\":%d}", orbit_mode_name(server->carousel_target),
 			server->carousel_end == 1 ? "confirmado" : server->carousel_end == 2 ? "cancelado" : "", server->slide_count, server->slide_dir); /* deslizes: só para os testes */
+	} else if (!strcmp(cmd, "alttab")) {
+		/* alttab: o estado do painel do Alt+Tab ({"aberto","i","n","saida","espaco","fim","itens":[{"app","titulo"}]}); o evento "alttab" avisa */
+		put(b, "{\"ok\":true,\"aberto\":%s,\"i\":%d,\"n\":%d,\"espaco\":%d,\"fim\":\"%s\",\"saida\":", server->cycle_ui ? "true" : "false", server->cycle_i,
+			server->cycle_n, server->cycle_tag + 1, server->cycle_end == 1 ? "confirmado" : server->cycle_end == 2 ? "cancelado" : "");
+		put_str(b, server->cycle_output);
+		put(b, ",\"itens\":[");
+		for (int i = 0; server->cycle_ui && i < server->cycle_n; i++) {
+			struct orbit_view *v = orbit_cycle_view(server, i);
+			put(b, "%s{\"app\":", i ? "," : "");
+			put_str(b, v ? orbit_view_app_id(v) : "");
+			put(b, ",\"titulo\":");
+			put_str(b, v ? orbit_view_title(v) : "");
+			put(b, "}");
+		}
+		put(b, "]}");
 	} else if (!strcmp(cmd, "animacoes")) {
 		/* os contadores das animações (para os testes): deslizes, o lado do último e as janelas que animaram ao abrir e ao fechar */
 		put(b, "{\"ok\":true,\"deslizes\":%d,\"dir_deslize\":%d,\"janelas_abertas\":%d,\"janelas_fechadas\":%d,\"fantasmas\":%d}", server->slide_count, server->slide_dir,

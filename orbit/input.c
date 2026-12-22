@@ -383,6 +383,9 @@ static void keyboard_key(struct wl_listener *listener, void *data) {
 	if (orbit_carousel_key(server, syms, count, event->state == WL_KEYBOARD_KEY_STATE_PRESSED)) {
 		return; /* o carrossel aberto ficou com a tecla (Esc, Enter, setas) */
 	}
+	if (orbit_cycle_key(server, syms, count, event->state == WL_KEYBOARD_KEY_STATE_PRESSED)) {
+		return; /* o painel do Alt+Tab aberto ficou com o Esc */
+	}
 	uint32_t mods = wlr_keyboard_get_modifiers(keyboard->wlr_keyboard);
 	if (keyboard->shared) {
 		server->last_input = ORBIT_INPUT_TECLADO; /* o teclado virtual (shared=false) não conta: pode ser o teclado na tela */

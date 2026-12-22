@@ -20,7 +20,7 @@ A lista de 20 itens que o Eric levantou, **distribuída pelas áreas** (regra do
 | 12 | Dock vindo com o Thunar | **Desktop** | **não é bug do repositório**: `session/dock-padrao` não tem Thunar; está no `~/.config/lumna/dock` do Eric, é só tirar a linha |
 | 13 | Ícones da topbar muito espaçados | **Desktop** | **ajustado** (botão 40→34 px, vão 6→4); falta o Eric dizer se ficou bom (D-14) |
 | 14 | Steam do monitor 1 só aparece na topbar do monitor 2 | **Desktop** | **causa achada e corrigida** (a bandeja: cada barra tomava o nome do watcher da outra); falta o teste D-12 no PC. Se a Steam nem abre, é o 19 |
-| 15 | Alt+Tab sem overlay | **Desktop** | **confirmado**: `orbit/keybinds.c` só troca o foco, não desenha nada. **Tela nova: começa por esboço do Eric** |
+| 15 | Alt+Tab sem overlay | **Desktop** | **v1 pronta** (painel com ícone e nome, Esc cancela); falta o teste D-15 e a v2 com miniaturas |
 | 16 | Ícones faltando em todo lugar | **Desktop** (lançador, dock, barra) | precisa de exemplos: quais apps |
 | 17 | Wallpaper realista não aplicado | Painel (Aparência) | a imagem precisa ser anexada de novo |
 | 18 | Voz padrão da Emma em tom masculino | Emma (fora das áreas) | o TTS é o Pocket TTS (`docs/EMMA.md`) |
