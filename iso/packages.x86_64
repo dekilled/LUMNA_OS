@@ -15,5 +15,8 @@ mesa
 vulkan-radeon
 vulkan-intel
 intel-media-driver
+# Ícones dos apps da Loja que ainda não estão instalados (AppStream)
+archlinux-appstream-data
+
 # Testes em VM
 spice-vdagent

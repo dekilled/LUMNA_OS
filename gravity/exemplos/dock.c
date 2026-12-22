@@ -42,6 +42,7 @@
 #include <strings.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <time.h>
 #include <unistd.h>
 
 #include <glib/gstdio.h>
@@ -300,6 +301,37 @@ static void achar_app(const char *app_id, struct fixo *x) {
 			closedir(dir);
 		}
 	}
+}
+
+/* o nome do ícone de um app aberto sem ser fixo: o Icon= do .desktop dele (o app_id "Blender" ou "org.audacityteam.Audacity" não é o nome do ícone).
+ * Guardado por app_id; sem .desktop achado, tenta de novo daqui a uns segundos (o app pode ter acabado de ser instalado). */
+static const char *icone_do_app(const char *app_id) {
+	static struct { char app_id[96], icone[64]; double quando; bool achou; } cache[64];
+	static int ncache;
+	struct timespec agora;
+	clock_gettime(CLOCK_MONOTONIC, &agora);
+	double t = (double)agora.tv_sec + agora.tv_nsec / 1e9;
+	for (int i = 0; i < ncache; i++) {
+		if (!strcmp(cache[i].app_id, app_id)) {
+			if (cache[i].achou || t - cache[i].quando < 5.0) {
+				return cache[i].icone;
+			}
+			struct fixo x;
+			achar_app(app_id, &x);
+			snprintf(cache[i].icone, sizeof(cache[i].icone), "%s", x.icone);
+			cache[i].achou = strcmp(x.icone, app_id) != 0;
+			cache[i].quando = t;
+			return cache[i].icone;
+		}
+	}
+	int i = ncache < 64 ? ncache++ : 0;
+	struct fixo x;
+	achar_app(app_id, &x);
+	snprintf(cache[i].app_id, sizeof(cache[i].app_id), "%s", app_id);
+	snprintf(cache[i].icone, sizeof(cache[i].icone), "%s", x.icone);
+	cache[i].achou = strcmp(x.icone, app_id) != 0;
+	cache[i].quando = t;
+	return cache[i].icone;
 }
 
 static void abrir(const char *comando) {
@@ -1168,9 +1200,9 @@ static void desenhar(gv_app *app, void *dados) {
 						fflush(stdout);
 					}
 				}
-				bool tocado = item(id, j->app_id, true, abertas, ativo, 0) && !arr_suprimir && !arrastando();
+				bool tocado = item(id, icone_do_app(j->app_id), true, abertas, ativo, 0) && !arr_suprimir && !arrastando();
 				if (!arrastando()) {
-					previa_ver(id, j->app_id, j->app_id, j->app_id, abertas, tocado);
+					previa_ver(id, j->app_id, j->app_id, icone_do_app(j->app_id), abertas, tocado);
 				}
 				if (tocado) {
 					tocar(j->app_id, NULL, janelas, n, NULL);

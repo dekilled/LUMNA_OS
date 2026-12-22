@@ -9,7 +9,7 @@ url="https://github.com/dekilled/LUMNA_OS"
 license=(GPL-3.0-or-later)
 depends=(
   # bibliotecas
-  wayland libxkbcommon cairo pango glib2 gdk-pixbuf2 libpulse libsoup3 dbus libvterm sqlite
+  wayland libxkbcommon cairo pango glib2 gdk-pixbuf2 libpulse libsoup3 dbus libvterm sqlite archlinux-appstream-data
   # a fonte do terminal (Pulse Terminal)
   ttf-jetbrains-mono ttf-dejavu
   # o que as peças chamam: teclado virtual do controle (wtype), área de transferência, captura e gravação

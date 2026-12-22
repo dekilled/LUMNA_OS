@@ -1,3 +1,4 @@
+#include <dirent.h>
 /*
  * Imagens: PNG, JPEG, WebP, SVG... (o que o gdk-pixbuf tiver carregador) e os ícones dos apps
  * pelo tema de ícones.
@@ -91,7 +92,7 @@ static bool svg_legivel(void) {
 
 /* Procura o ícone de um app: o tema de GRAVITY_ICONES, depois hicolor, depois /usr/share/pixmaps.
  * Sem ler o index.theme: as pastas de sempre (scalable e os tamanhos, maior primeiro). */
-static char *achar_icone(const char *nome, int tamanho) {
+static char *achar_icone_exato(const char *nome, int tamanho) {
 	if (nome[0] == '/') {
 		return existe(nome) ? g_strdup(nome) : NULL;
 	}
@@ -153,6 +154,71 @@ static char *achar_icone(const char *nome, int tamanho) {
 	}
 	g_ptr_array_free(bases, TRUE);
 	return achado;
+}
+
+
+/* o ícone do AppStream (pacote archlinux-appstream-data): existe mesmo para o app que ainda não foi instalado, que é o caso da loja.
+ * Os arquivos se chamam PACOTE_ICONE.png em swcatalog/icons/ORIGEM/TAMANHO/ (e app-info/icons/ nos sistemas antigos). */
+static char *achar_icone_appstream(const char *nome, int tamanho) {
+	static const char *const tamanhos[] = { "128x128", "64x64", "48x48" };
+	char prefixo[160];
+	snprintf(prefixo, sizeof(prefixo), "%s_", nome);
+	size_t np = strlen(prefixo);
+	static const char *const raizes[] = { "swcatalog/icons", "app-info/icons" };
+	for (const char *const *d = g_get_system_data_dirs(); *d; d++) {
+		for (size_t r = 0; r < G_N_ELEMENTS(raizes); r++) {
+			char base[1024];
+			snprintf(base, sizeof(base), "%s/%s", *d, raizes[r]);
+			DIR *origens = opendir(base);
+			if (!origens) {
+				continue;
+			}
+			struct dirent *o;
+			while ((o = readdir(origens))) {
+				if (o->d_name[0] == '.') {
+					continue;
+				}
+								for (size_t k = 0; k < G_N_ELEMENTS(tamanhos); k++) {
+					size_t t = tamanho > 64 ? k : (k == 0 ? 1 : k == 1 ? 0 : k); /* todos, o mais perto do pedido primeiro */
+					char pasta[1300];
+					snprintf(pasta, sizeof(pasta), "%s/%s/%s", base, o->d_name, tamanhos[t]);
+					DIR *dir = opendir(pasta);
+					if (!dir) {
+						continue;
+					}
+					struct dirent *e;
+					while ((e = readdir(dir))) {
+						if (!strncmp(e->d_name, prefixo, np) && g_str_has_suffix(e->d_name, ".png")) {
+							char *achado = g_strdup_printf("%s/%s", pasta, e->d_name);
+							closedir(dir);
+							closedir(origens);
+							return achado;
+						}
+					}
+					closedir(dir);
+				}
+			}
+			closedir(origens);
+		}
+	}
+	return NULL;
+}
+
+/* o nome como veio; sem achar, em minúsculas (o app_id "Blender" é o ícone "blender"); sem achar, o do AppStream */
+static char *achar_icone(const char *nome, int tamanho) {
+	char *c = achar_icone_exato(nome, tamanho);
+	if (c || nome[0] == '/') {
+		return c;
+	}
+	char *baixo = g_ascii_strdown(nome, -1);
+	if (strcmp(baixo, nome)) {
+		c = achar_icone_exato(baixo, tamanho);
+	}
+	if (!c) {
+		c = achar_icone_appstream(baixo, tamanho);
+	}
+	g_free(baixo);
+	return c;
 }
 
 /* ---- as threads ---- */

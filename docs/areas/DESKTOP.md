@@ -41,6 +41,11 @@ espaços), a **dock**, a **barra** de cima, o **lançador**, a área de trabalho
   soltar o Alt confirma, **Esc cancela e devolve o foco** (novo), sem painel com uma janela só. Config: `orbit.ini [geral] alttab = comando`. Testado aqui no Orbit headless com teclado
   falso e 3 janelas (`gravity/testes/alttab_orbit.sh`, controle negativo feito; vi a captura). **Falta a v2: miniaturas das janelas** (precisa capturar cada janela; decisão aberta) e
   o Eric testar no PC (D-15). No container não há tema de ícones: o ícone dos cartões só foi visto como quadrado de reserva.
+- **Ícones que faltavam** (item 16, `gravity/src/gv_imagem.c`, `gravity/exemplos/dock.c`): (1) **dock**: janela aberta e não fixa usava o `app_id` cru como nome do ícone e o app_id "Blender"
+  nunca achava `blender.svg` (o sistema de arquivos distingue maiúscula); agora a dock usa o `Icon=` do `.desktop` (guardado por app_id) e o Gravity tenta o nome em minúsculas; (2) **Loja**: o app
+  que ainda não está instalado não tem ícone no disco; agora cai para o ícone do **AppStream** (`/usr/share/swcatalog/icons/...`, pacote `archlinux-appstream-data`, posto no ISO e como dependência
+  do `lumna-gravity`). Testado com pastas de dados de mentira (`gravity/testes/icones.sh`, controle negativo feito) e a dock continua passando seus testes; **não vi na Loja nem na dock reais** (D-16).
+  **Não resolvido:** o ícone que "demora para aparecer" no menu de apps depois de instalar (não investigado), e o Audacity pode ter outra causa se ele já estiver instalado e mesmo assim sem ícone.
 - **Ideia guardada, NÃO pedida** (Eric, 2026-12-22): na bandeja, o ícone de um app (ex.: Steam) talvez devesse aparecer **só na barra do monitor onde o app abriu**. A correção de hoje (D-12) mostra
   em todas as barras, e o Eric aceitou assim por enquanto. Só mexer se ele pedir de novo, com a regra especificada.
 - **Ícones da barra mais juntos** (item 13): botões de 40 para 34 px e vão de 6 para 4 (`BARRA_ICONE_L` e `BARRA_ICONE_GAP`). Número escolhido pela Claudia, sem ver a tela do Eric: falta ele dizer
