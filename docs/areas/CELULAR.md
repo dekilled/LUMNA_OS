@@ -85,6 +85,10 @@ recovery/bootloader (`fastboot getvar product`, ou o modo Download da Samsung).
 - **Restrição do Eric (2026-12-23):** sem teclado no celular e sem como digitar nele, **qualquer mudança no aparelho tem de ser pelo fastboot** (ou pelo ssh do PC, se houver);
   o teste pela UI serve só para ver se o crash para e se a UI mobile renderiza. **Deixado para o dia seguinte.**
 - Registro de testes: C-1 e C-2 marcados como `parcial`; C-3 a C-7 seguem pendentes.
+- **Pelo fastboot (2026-12-24):** o `flash.sh slot` tinha um defeito: gravado uma vez, o slot ativo passa a ser o do LUMNA, e uma 2ª gravação assumia que o
+  slot ativo era o do Android e escrevia `boot_<ativo>` + apagava `dtbo_<ativo>` por cima do Android (reproduzido com um `fastboot` de mentira). Agora ele lê/pergunta
+  qual slot é o do Android (`out/<aparelho>/slot-android`) e só grava no outro; repetir é seguro. Roteiro de leitura de logs sem digitar no celular: boot de debug
+  (`build-boot.sh oneplus-fajita lumna.debug` + `flash.sh ... test`), `telnet 172.16.42.1` do PC, montar `LABEL=lumna-root` e ler `~alarm/orbit-celular.log`.
 
 ## Visão do Eric para o celular (2026-11-21)
 
