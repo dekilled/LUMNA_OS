@@ -50,6 +50,9 @@ recovery/bootloader (`fastboot getvar product`, ou o modo Download da Samsung).
    `journalctl -b -p warning --no-pager | tail -80`, `systemctl --failed`, `pacman -Q hyprland lumna-shell lumna-mobile`, `ls ~/.local/state/lumna`.
 3. Compilar Orbit + Gravity em aarch64 e rodar no 6T. **Compilar: feito (2026-11-21)**, ver "Build aarch64" abaixo. **Rodar no 6T: pendente** (o Eric roda o `primeira-tela-orbit.sh`; roteiro em C-1..C-7).
 4. Esboços do Eric da UI do celular.
+6. **Descobrir por que o Orbit cai ~5-6 s depois de subir no 6T** e fazer a UI mobile renderizar (ver "Primeiro teste no 6T"). Próximo passo: levar o script novo ao aparelho (ssh do PC ou fastboot) e ler o `orbit-celular-diag.txt`.
+7. Pacotes: o **conflito do lumna-emma.desktop** entre `lumna-mobile` e `lumna-gravity` (declarar `conflicts`/tirar de um dos dois) e o `primeira-tela-orbit.sh` fazer o `-Syu` (ou avisar) quando o banco estiver velho.
+8. Reescrever o `mobile/README.md` com o guia de instalação da versão em C (o atual descreve só a versão web).
 5. ~~Conserto do CI "Celular"~~ **feito (2026-11-21)**: o `git clone` da Emma com o `EMMA_REPO_TOKEN` expirado derrubava o job em ~10 s; agora só avisa e a Emma fica com o pacote já publicado, e o `[lumna-celular]` voltou a ser publicado. **O token continua expirado** (só o Eric renova: Settings > Secrets > `EMMA_REPO_TOKEN`); enquanto isso a Emma do celular não atualiza.
 
 ## Build aarch64 do Orbit e do Gravity (2026-11-21)
@@ -67,6 +70,21 @@ recovery/bootloader (`fastboot getvar product`, ou o modo Download da Samsung).
   `~/orbit-celular.log`; `desfazer` desfaz. Escala do telefone 2.5 (a do teste do Hyprland; `ORBIT_PHONE_SCALE=2` muda). **Testado só com comandos de mentira**
   (gera os arquivos certos, `desfazer` limpa); sobe de verdade só no 6T. Quais peças do Gravity funcionam em formato de celular é justamente o que o teste mostra.
 - O registro de testes agora **tem a área Celular** (ids `C-`): C-1 a C-7 são o roteiro do primeiro teste no 6T.
+
+## Primeiro teste no 6T (2026-12-23)
+
+- O 6T respondeu ao ssh e instalou. **O que tropeçou:** (1) o banco do Arch ARM no aparelho estava velho: `pacman -S` dava **404** em `wlroots0.20`, `firefox`
+  e `udisks2` (o espelho só guarda a versão atual); precisou de **`sudo pacman -Syu`** (e depois restaurar a calibração do Wi-Fi do OnePlus em
+  `/usr/lib/firmware/postmarketos/...`, que um upgrade de `linux-firmware-*` pode sobrescrever). (2) **Conflito de arquivo** entre `lumna-mobile` (UI antiga) e
+  `lumna-gravity`: só o `/usr/share/applications/lumna-emma.desktop`; passou com `pacman -S --overwrite /usr/share/applications/lumna-emma.desktop ...`.
+- **O Orbit sobe e cai:** abre (com as peças do desktop, o que é o esperado hoje) e, **uns 5 a 6 s depois, volta ao terminal**. Depois da queda o teclado do celular
+  não responde. **Causa desconhecida: não há log** (o script antigo apagava o log a cada tentativa). O `-s` do Orbit não fecha o compositor ao acabar o comando
+  (só o `-S` fecha), então não é isso. Hipóteses: queda do Orbit em modo telefone (nunca rodou em aarch64 com tela), ou erro do wlroots/GPU.
+- **O que já está pronto para a próxima tentativa** (commit `3d9ecb7`): o `primeira-tela-orbit.sh` guarda o log anterior (`.1`) e grava `~/orbit-celular-diag.txt`
+  sozinho (telas do drm, versões, `orbit-msg saidas/janelas` aos 3 e 8 s, código de saída do Orbit; 139 = travou). Só vale **depois de rodar o script de novo no 6T**.
+- **Restrição do Eric (2026-12-23):** sem teclado no celular e sem como digitar nele, **qualquer mudança no aparelho tem de ser pelo fastboot** (ou pelo ssh do PC, se houver);
+  o teste pela UI serve só para ver se o crash para e se a UI mobile renderiza. **Deixado para o dia seguinte.**
+- Registro de testes: C-1 e C-2 marcados como `parcial`; C-3 a C-7 seguem pendentes.
 
 ## Visão do Eric para o celular (2026-11-21)
 
